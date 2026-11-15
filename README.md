@@ -1,11 +1,14 @@
 # Zoe's Mermaid Lagoon 🧜‍♀️💖
 
-A gentle, sparkly underwater exploration game for Zoe. She is a mermaid, and she swims around a pastel lagoon to hang out with her family and friends. There are no enemies, no fail states, no timers and no mean sharks — only hugs, dances, bubble parties and pretty things to find.
+A gentle, sparkly underwater exploration game for Zoe. She is a mermaid (chibi, sparkly, and super cute, in the Doodle & Zoe art style), and she swims around a pastel lagoon to hang out with her family, Doodle, and friends. There are no enemies, no fail states, no timers and no mean sharks — only hugs, dances, bubble parties and pretty things to find.
 
 **Play:** https://howibrettyourmother.github.io/zoes-mermaid-lagoon/
 
 - **Controls for little hands:** tap or drag to swim. Big buttons, icons only, no reading required.
-- **Customize:** tail color and pattern, hair color and style, and accessories. Find pearls and letter shells to unlock new looks.
+- **Customize:** tail color and pattern, hair color and style, and accessories. Find pearls and letter shells to unlock new looks. (Pearls and letters are optional finds — never drills or quizzes.)
+- **Doodle:** Zoe's tabby buddy from Doodle & Zoe comes along in a bubble helmet, follows her everywhere, and spins in a shower of hearts when she taps him.
+- **Mermaid palace home:** swim through the golden door (or tap 🏰) into a grand original castle. Visit the hall, Zoe's clamshell bedroom (decorate and dress up), a treasure room of finds, a ballroom dance party, and a glowing garden. Family lives here; friends can visit the party.
+- **Travel:** a 🗺️ map (or sparkly lagoon gates) takes Zoe to a Michigan lake — dock, lighthouse, pines, sailboat and loons — and a Florida beach — palms, shells, a pelican and a manatee. Mom, Dad and Alex are there as humans for hugs, high-fives and splashes. Pure play, no fail states.
 - **Friends and family:** Mom, Dad, brother Alex, a dolphin, a turtle, a seahorse, an octopus, a glowing jellyfish, a baby whale, and a very friendly shark with a flower. Swim up for a wave, a hug and a short line. Invite them to swim in a parade behind you. Special friends have a trick: dolphin flips, a whale fountain, octopus ink-heart art, or a turtle ride. A different sea creature may visit each day.
 - **Discoveries:** tappable clams with pearls, a treasure chest that bursts with sparkles, a hidden grotto, a rainbow current to ride, bounce-up bubbles, fish schools that scatter, and a seashell carnival with a slide and trampoline. The lagoon also has sunny shallows and a glowing night-sky lagoon.
 - **Sticker book:** every friend, find and letter fills a sticker. Milestones get a little celebration.
