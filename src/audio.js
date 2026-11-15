@@ -13,6 +13,11 @@
     this._lastPop = 0;
     this._timer = 0;
     this._bar = 0;
+    this._bgmBuf = {};
+    this._bgmSrc = null;
+    this._bgmGain = null;
+    this._bgmName = null;
+    this._procOn = false;
   }
   LagoonAudio.prototype._ctx = function () { return this.S.ctx(); };
   LagoonAudio.prototype._out = function () { return this.S.out(); };
@@ -37,7 +42,11 @@
     this._twkG = c.createGain(); this._twkG.gain.value = 0.03; this._twkG.connect(this._bus);
     // fade in
     this._bus.gain.setTargetAtTime(1, c.currentTime, 1.2);
-    this._schedule();
+    this._bgmGain = c.createGain();
+    this._bgmGain.gain.value = 0.42;
+    this._bgmGain.connect(this._bus);
+    this._loadBgm();
+    this._applyMoodMusic();
     var self = this;
     this._timer = setInterval(function () { self._tickDuck(); }, 120);
   };
@@ -55,13 +64,95 @@
 
   LagoonAudio.prototype.setMood = function (m) {
     this._mood = m || 'play';
+    if (this._on) this._applyMoodMusic();
+  };
+
+  LagoonAudio.prototype._trackFor = function (mood) {
+    if (mood === 'trip') return 'trip';
+    if (mood === 'palace' || mood === 'dance') return 'palace';
+    return 'lagoon';
+  };
+
+  LagoonAudio.prototype._loadBgm = function () {
+    var self = this;
+    var c = this._ctx();
+    if (!c) return;
+    var files = { lagoon: 'clips/bg_lagoon.mp3', palace: 'clips/bg_palace.mp3', trip: 'clips/bg_trip.mp3' };
+    Object.keys(files).forEach(function (name) {
+      if (self._bgmBuf[name] || self._bgmBuf[name + '_load']) return;
+      self._bgmBuf[name + '_load'] = 1;
+      fetch(files[name]).then(function (r) { return r.ok ? r.arrayBuffer() : Promise.reject(new Error('bgm ' + name)); })
+        .then(function (ab) { return c.decodeAudioData(ab.slice(0)); })
+        .then(function (buf) {
+          self._bgmBuf[name] = buf;
+          if (self._trackFor(self._mood) === name) self._applyMoodMusic();
+        })
+        .catch(function () { self._bgmBuf[name + '_fail'] = 1; });
+    });
+  };
+
+  LagoonAudio.prototype._stopBgmSrc = function (fade) {
+    var src = this._bgmSrc, c = this._ctx();
+    var g = src && src._g;
+    this._bgmSrc = null;
+    this._bgmName = null;
+    if (!src) return;
+    try {
+      if (fade && g && c) {
+        var now = c.currentTime;
+        g.gain.cancelScheduledValues(now);
+        g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now);
+        g.gain.linearRampToValueAtTime(0.0001, now + 0.45);
+        src.stop(now + 0.5);
+      } else {
+        src.stop();
+      }
+    } catch (e) {}
+  };
+
+  LagoonAudio.prototype._stopProc = function () {
+    this._procOn = false;
+    if (this._schedTO) { clearTimeout(this._schedTO); this._schedTO = 0; }
+    this._tunes.forEach(function (n) { try { n.stop(); } catch (e) {} });
+    this._tunes = [];
+  };
+
+  LagoonAudio.prototype._applyMoodMusic = function () {
+    if (!this._on) return;
+    var name = this._trackFor(this._mood);
+    var buf = this._bgmBuf[name];
+    if (buf) {
+      if (this._bgmName === name && this._bgmSrc) return;
+      this._stopProc();
+      this._stopBgmSrc(true);
+      var c = this._ctx();
+      if (!c || !this._bgmGain) return;
+      var g = c.createGain();
+      g.gain.value = 0.0001;
+      g.gain.linearRampToValueAtTime(0.42, c.currentTime + 0.7);
+      g.connect(this._bgmGain);
+      var src = c.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src.connect(g);
+      src._g = g;
+      try { src.start(); } catch (e) { return; }
+      this._bgmSrc = src;
+      this._bgmName = name;
+      return;
+    }
+    this._stopBgmSrc(true);
+    if (!this._procOn) {
+      this._procOn = true;
+      this._schedule();
+    }
   };
 
   LagoonAudio.prototype.stop = function () {
     this._on = false;
     if (this._timer) clearInterval(this._timer);
-    this._tunes.forEach(function (n) { try { n.stop(); } catch (e) {} });
-    this._tunes = [];
+    this._stopProc();
+    this._stopBgmSrc(false);
   };
 
   // C major-ish pastel: C E G, F A C, Am C E, G B D — slow
@@ -94,7 +185,7 @@
   };
 
   LagoonAudio.prototype._schedule = function () {
-    if (!this._on) return;
+    if (!this._on || !this._procOn) return;
     var c = this._ctx(); if (!c) { var self = this; setTimeout(function () { self._schedule(); }, 400); return; }
     var t0 = Math.max(c.currentTime + 0.05, this._bar);
     var beat = (this._mood === 'dance') ? 0.42 : 0.62;
