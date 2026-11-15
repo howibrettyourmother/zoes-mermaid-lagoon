@@ -177,6 +177,20 @@
       this._osc('sine', f, dest, t + i * 0.08, 0.45, 0.01, 0.09, 0.35);
     }, this);
   };
+  LagoonAudio.prototype.boing = function () {
+    if (!this._live()) return;
+    var c = this._ctx(), dest = this._out(); if (!c || !dest) return;
+    var t = c.currentTime;
+    this._osc('sine', 220, dest, t, 0.28, 0.01, 0.08, 0.22);
+    this._osc('sine', 330, dest, t + 0.05, 0.22, 0.01, 0.06, 0.18);
+  };
+  LagoonAudio.prototype.whoosh = function () {
+    if (!this._live()) return;
+    var c = this._ctx(), dest = this._out(); if (!c || !dest) return;
+    var t = c.currentTime;
+    this._osc('sine', 392, dest, t, 0.4, 0.02, 0.05, 0.3);
+    this._osc('sine', 523, dest, t + 0.08, 0.35, 0.02, 0.04, 0.28);
+  };
   LagoonAudio.prototype.pop = function () {
     if (!this._live()) return;
     var now = performance.now();

@@ -28,7 +28,7 @@ iv.call(W,function(){if(!hid)ctxs.forEach(function(c){if(c.__agWant&&c.state==='
 AG.hide=hide;AG.show=show})();</script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="app-version" content="1.0.0">
+<meta name="app-version" content="1.1.0">
 <title>Zoe's Mermaid Lagoon 🧜‍♀️💖</title>
 <meta name="description" content="A gentle mermaid exploration game for Zoe: swim a sparkly lagoon, hang out with family and friends, dress up your tail, and find optional pearls and letter shells. No enemies, no fail states. A Games by Dad game.">
 <meta property="og:type" content="website">
@@ -70,7 +70,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#7ad0e8;font-family:Ba
 <script src="src/kids.js"></script>
 <script src="src/audio.js"></script>
 <script src="src/game.js"></script>
-<script>/*offline-sw*/(function(){if(!('serviceWorker' in navigator))return;function badge(){try{if(document.getElementById('offl'))return;var d=document.createElement('div');d.id='offl';d.textContent='\u2713 Ready offline';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);background:rgba(46,125,50,.92);color:#fff;font:700 15px -apple-system,system-ui,sans-serif;padding:7px 14px;border-radius:18px;z-index:2147483647;pointer-events:none;transition:opacity .8s;box-shadow:0 2px 8px rgba(0,0,0,.25)';document.body.appendChild(d);setTimeout(function(){d.style.opacity='0'},4000);setTimeout(function(){d.remove()},5000)}catch(e){}}
+<script>/*offline-sw*/(function(){if(!('serviceWorker' in navigator))return;function badge(){try{if(document.getElementById('offl'))return;var d=document.createElement('div');d.id='offl';d.textContent='\u2713 Ready offline';d.style.cssText='position:fixed;left:calc(52px + env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px));transform:none;background:rgba(46,125,50,.92);color:#fff;font:700 13px -apple-system,system-ui,sans-serif;padding:6px 12px;border-radius:16px;z-index:2147483647;pointer-events:none;transition:opacity .6s;box-shadow:0 2px 8px rgba(0,0,0,.25)';document.body.appendChild(d);setTimeout(function(){d.style.opacity='0'},2000);setTimeout(function(){d.remove()},2800)}catch(e){}}
 function check(){caches.match('index.html',{ignoreSearch:true}).then(function(r){if(r)badge()}).catch(function(){})}
 addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(){if(navigator.serviceWorker.controller)check();else navigator.serviceWorker.addEventListener('controllerchange',check);navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='offline-ready')check()})}).catch(function(){})})})();</script>
 <script>/*hub-home*/(function(){var own='zoe',k;try{k=localStorage.kidsHub}catch(e){}if(k!=='zoe'&&k!=='alex')k=own;
