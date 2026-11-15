@@ -18,6 +18,9 @@
     this._bgmGain = null;
     this._bgmName = null;
     this._procOn = false;
+    this._introBuf = null;
+    this._introSrc = null;
+    this._introDone = false;
   }
   LagoonAudio.prototype._ctx = function () { return this.S.ctx(); };
   LagoonAudio.prototype._out = function () { return this.S.out(); };
@@ -63,8 +66,60 @@
   };
 
   LagoonAudio.prototype.setMood = function (m) {
-    this._mood = m || 'play';
+    var next = m || 'play';
+    if (next !== 'title' && !this._introDone) this.skipIntro();
+    this._mood = next;
     if (this._on) this._applyMoodMusic();
+  };
+
+  LagoonAudio.prototype.skipIntro = function () {
+    this._introDone = true;
+    this._stopIntro(true);
+  };
+
+  LagoonAudio.prototype._stopIntro = function (fade) {
+    var src = this._introSrc;
+    this._introSrc = null;
+    if (!src) return;
+    try {
+      var c = this._ctx();
+      if (fade && c && src._g) {
+        var tm = c.currentTime;
+        src._g.gain.cancelScheduledValues(tm);
+        src._g.gain.setValueAtTime(src._g.gain.value, tm);
+        src._g.gain.linearRampToValueAtTime(0.0001, tm + 0.35);
+        try { src.stop(tm + 0.4); } catch (e) {}
+      } else {
+        try { src.stop(); } catch (e) {}
+      }
+    } catch (e) {}
+  };
+
+  LagoonAudio.prototype._startIntro = function () {
+    if (this._introDone || this._introSrc || !this._on) return;
+    var buf = this._introBuf || this._bgmBuf.intro;
+    if (!buf) return;
+    var c = this._ctx();
+    if (!c || !this._bgmGain) return;
+    this._stopProc();
+    this._stopBgmSrc(true);
+    var g = c.createGain();
+    g.gain.value = 0.0001;
+    g.gain.linearRampToValueAtTime(0.85, c.currentTime + 0.12);
+    g.connect(this._bgmGain);
+    var src = c.createBufferSource();
+    src.buffer = buf;
+    src.connect(g);
+    src._g = g;
+    var self = this;
+    src.onended = function () {
+      if (self._introSrc !== src) return;
+      self._introSrc = null;
+      self._introDone = true;
+      if (self._on) self._applyMoodMusic();
+    };
+    try { src.start(); } catch (e) { this._introDone = true; return; }
+    this._introSrc = src;
   };
 
   LagoonAudio.prototype._trackFor = function (mood) {
@@ -77,7 +132,7 @@
     var self = this;
     var c = this._ctx();
     if (!c) return;
-    var files = { lagoon: 'clips/bg_lagoon.mp3', palace: 'clips/bg_palace.mp3', trip: 'clips/bg_trip.mp3' };
+    var files = { lagoon: 'clips/bg_lagoon.mp3', palace: 'clips/bg_palace.mp3', trip: 'clips/bg_trip.mp3', intro: 'clips/intro.mp3' };
     Object.keys(files).forEach(function (name) {
       if (self._bgmBuf[name] || self._bgmBuf[name + '_load']) return;
       self._bgmBuf[name + '_load'] = 1;
@@ -85,7 +140,8 @@
         .then(function (ab) { return c.decodeAudioData(ab.slice(0)); })
         .then(function (buf) {
           self._bgmBuf[name] = buf;
-          if (self._trackFor(self._mood) === name) self._applyMoodMusic();
+          if (name === 'intro') self._introBuf = buf;
+          if (self._trackFor(self._mood) === name || (name === 'intro' && self._mood === 'title' && !self._introDone)) self._applyMoodMusic();
         })
         .catch(function () { self._bgmBuf[name + '_fail'] = 1; });
     });
@@ -119,6 +175,11 @@
 
   LagoonAudio.prototype._applyMoodMusic = function () {
     if (!this._on) return;
+    if (this._mood === 'title' && !this._introDone) {
+      this._startIntro();
+      return;
+    }
+    if (this._introSrc) this._stopIntro(true);
     var name = this._trackFor(this._mood);
     var buf = this._bgmBuf[name];
     if (buf) {
