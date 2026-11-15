@@ -1,0 +1,5 @@
+.DS_Store
+dev/
+__pycache__/
+
+shots/*-clean.png

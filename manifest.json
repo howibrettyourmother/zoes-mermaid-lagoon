@@ -1,0 +1,14 @@
+{
+  "name": "Zoe's Mermaid Lagoon",
+  "short_name": "Mermaid Lagoon",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#7ad0e8",
+  "theme_color": "#ff8fd0",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
