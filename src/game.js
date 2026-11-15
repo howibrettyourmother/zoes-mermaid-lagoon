@@ -64,9 +64,9 @@
   var DEFAULT_CUSTOM = { tail: 'pink', pat: 'scales', hair: 'pink', style: 'long', acc: 'flowers' };
 
   var FRIENDS = [
-    { id: 'mom', kind: 'mermaid', name: 'Mom', emoji: '👩', x: 520, y: 900, custom: { tail: 'lavender', pat: 'hearts', hair: 'auburn', style: 'long', acc: 'flowers' }, scale: 1.12, lines: ['hi_zoe', 'love', 'hugs'], acts: ['hug', 'dance', 'shell'], bubble: '💖' },
-    { id: 'dad', kind: 'merman', name: 'Dad', emoji: '👨', x: 1180, y: 900, custom: { tail: 'teal', pat: 'solid', hair: 'auburn', style: 'short', acc: 'none' }, scale: 1.18, lines: ['hi_zoe', 'come', 'love'], acts: ['hug', 'follow', 'play'], bubble: '🌟' },
-    { id: 'alex', kind: 'merboy', name: 'Alex', emoji: '👦', x: 1380, y: 1000, custom: { tail: 'mint', pat: 'stripes', hair: 'auburn', style: 'short', acc: 'none' }, scale: 0.92, lines: ['hi_zoe', 'play', 'follow'], acts: ['follow', 'dance', 'bubbles'], bubble: '😄' },
+    { id: 'mom', kind: 'mermaid', name: 'Mom', emoji: '👩', x: 530, y: 1060, custom: { tail: 'lavender', pat: 'hearts', hair: 'auburn', style: 'long', acc: 'flowers' }, scale: 1.12, lines: ['hi_zoe', 'love', 'hugs'], acts: ['hug', 'dance', 'shell'], bubble: '💖' },
+    { id: 'dad', kind: 'merman', name: 'Dad', emoji: '👨', x: 1580, y: 860, custom: { tail: 'teal', pat: 'solid', hair: 'auburn', style: 'short', acc: 'none' }, scale: 1.18, lines: ['hi_zoe', 'come', 'love'], acts: ['hug', 'follow', 'play'], bubble: '🌟' },
+    { id: 'alex', kind: 'merboy', name: 'Alex', emoji: '👦', x: 1500, y: 1160, custom: { tail: 'mint', pat: 'stripes', hair: 'auburn', style: 'short', acc: 'none' }, scale: 0.92, lines: ['hi_zoe', 'play', 'follow'], acts: ['follow', 'dance', 'bubbles'], bubble: '😄' },
     { id: 'dolphin', kind: 'dolphin', name: 'Pinky', emoji: '🐬', x: 3100, y: 520, scale: 1, lines: ['hi_zoe', 'come', 'play'], acts: ['follow', 'dance', 'bubbles'], bubble: '🐬' },
     { id: 'turtle', kind: 'turtle', name: 'Shelly', emoji: '🐢', x: 3500, y: 1500, scale: 1, lines: ['hi_zoe', 'shell', 'hugs'], acts: ['shell', 'hug', 'play'], bubble: '🐢' },
     { id: 'seahorse', kind: 'seahorse', name: 'Pip', emoji: '🦄', x: 3680, y: 1180, scale: 0.95, lines: ['hi_zoe', 'pretty', 'dance'], acts: ['dance', 'follow', 'bubbles'], bubble: '🌈' },
@@ -1056,12 +1056,31 @@
   function drawRock(ctx, d) {
     ctx.save();
     ctx.translate(d.x, d.y);
-    ctx.fillStyle = d.col || '#7a90b0';
+    ctx.rotate(d.rot || 0);
+    var s = d.s || 18, seed = d.seed || 1;
+    var g = ctx.createRadialGradient(-s * 0.25, -s * 0.2, 2, 0, 0, s);
+    g.addColorStop(0, '#fff');
+    g.addColorStop(0.35, d.col || '#f7c6d8');
+    g.addColorStop(1, shade(d.col || '#f7c6d8', -0.18));
+    ctx.fillStyle = g;
+    ctx.globalAlpha = d.glass ? 0.88 : 1;
     ctx.beginPath();
-    ctx.ellipse(0, 0, d.s, d.s * 0.6, 0, 0, TAU);
+    var n = 7;
+    for (var i = 0; i <= n; i++) {
+      var a = i / n * TAU;
+      var wob = 0.75 + 0.25 * Math.sin(a * 3 + seed * 1.7);
+      var rx = Math.cos(a) * s * wob, ry = Math.sin(a) * s * 0.62 * wob;
+      if (i) ctx.lineTo(rx, ry); else ctx.moveTo(rx, ry);
+    }
+    ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.15)';
-    ctx.beginPath(); ctx.ellipse(-d.s * 0.3, -d.s * 0.15, d.s * 0.3, d.s * 0.15, -0.3, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(255,255,255,.45)';
+    ctx.beginPath(); ctx.ellipse(-s * 0.22, -s * 0.18, s * 0.28, s * 0.12, -0.4, 0, TAU); ctx.fill();
+    if (d.glass) {
+      ctx.fillStyle = 'rgba(255,255,255,.7)';
+      ctx.beginPath(); ctx.arc(s * 0.15, -s * 0.05, 1.8, 0, TAU); ctx.fill();
+    }
     ctx.restore();
   }
   function drawShellDecor(ctx, d) {
@@ -1343,12 +1362,13 @@
     jg.addColorStop(1, 'rgba(80,40,140,0)');
     ctx.fillStyle = jg;
     ctx.fillRect(700 - 700, 2100 - 700, 1400, 1400);
-    // carnival wash
-    var cw = ctx.createRadialGradient(2750, 1950, 40, 2750, 1950, 480);
-    cw.addColorStop(0, 'rgba(255,140,200,.22)');
+    // carnival wash — warmer and more festive
+    var cw = ctx.createRadialGradient(2750, 1950, 40, 2750, 1950, 560);
+    cw.addColorStop(0, 'rgba(255,170,210,.38)');
+    cw.addColorStop(0.45, 'rgba(255,200,140,.16)');
     cw.addColorStop(1, 'rgba(255,140,200,0)');
     ctx.fillStyle = cw;
-    ctx.fillRect(2750 - 480, 1950 - 480, 960, 960);
+    ctx.fillRect(2750 - 560, 1950 - 560, 1120, 1120);
     // far parallax silhouettes
     var px = camX * 0.35, py = camY * 0.2;
     ctx.globalAlpha = 0.85;
@@ -1450,8 +1470,17 @@
     for (var i = 0; i < 16; i++) add('fan', 1500 + R() * 1100, 1100 + R() * 700, { s: 24 + R() * 28, col: ['#ff9cc8', '#c9a0ff', '#7ad4d0', '#ffe08a'][(R() * 4) | 0] });
     // kelp forest
     for (var i = 0; i < 22; i++) add('kelp', 3200 + R() * 700, 1100 + R() * 800, { s: 140 + R() * 220, w: 7 + R() * 6, phase: R() * 10, col: R() > 0.5 ? '#2f8a6a' : '#3aaa7a', col2: '#5ed09a' });
-    // rocks + shells everywhere
-    for (var i = 0; i < 40; i++) add('rock', 200 + R() * (WW - 400), 400 + R() * (WH - 500), { s: 16 + R() * 40, col: R() > 0.5 ? '#7a90b0' : '#8aa0b8' });
+    // sea-glass / pastel coral stones (keep the carnival and palace lawn clear)
+    var rockCols = ['#f7c6d8', '#c9f0e6', '#e6d4ff', '#ffe6b3', '#c8e6ff', '#ffd4c4', '#d8f0c8', '#ffd0ea'];
+    var nRocks = 0, guard = 0;
+    while (nRocks < 18 && guard < 90) {
+      guard++;
+      var rx = 200 + R() * (WW - 400), ry = 400 + R() * (WH - 500);
+      if (dist(rx, ry, 2750, 1950) < 540) continue;
+      if (dist(rx, ry, 780, 760) < 300) continue;
+      add('rock', rx, ry, { s: 14 + R() * 24, col: rockCols[nRocks % rockCols.length], glass: R() > 0.4, rot: R() * TAU, seed: nRocks + 3 });
+      nRocks++;
+    }
     for (var i = 0; i < 36; i++) add('shell', 200 + R() * (WW - 400), 400 + R() * (WH - 500), { s: 10 + R() * 16, rot: R() * TAU, col: ['#ffe0f0', '#fff4d0', '#e0f0ff', '#f0e0ff'][(R() * 4) | 0] });
     add('chest', 2080, 2280, {});
     add('castle', 780, 760, {});
@@ -1520,12 +1549,18 @@
     ];
     chestToy = { x: 2080, y: 2280, open: !!save.discoveries.chest };
     grotto = { x: 420, y: 2280, found: !!save.discoveries.grotto };
-    carnival = { x: 2750, y: 1950, found: !!save.discoveries.carnival, slide: [[2680, 1760], [2720, 1840], [2780, 1960], [2860, 2100], [2920, 2180]], tramp: { x: 2580, y: 2080, r: 50 } };
+    carnival = {
+      x: 2750, y: 1950, found: !!save.discoveries.carnival,
+      slide: [[2640, 1680], [2720, 1740], [2820, 1780], [2900, 1860], [2880, 1980], [2760, 2080], [2680, 2160], [2780, 2240], [2900, 2280]],
+      tramp: { x: 2500, y: 2080, r: 52 },
+      carousel: { x: 3040, y: 1880, r: 78 },
+      tent: { x: 2720, y: 1680 }
+    };
     // carnival decor
-    add('fan', 2650, 2100, { s: 40, col: '#ff9cc8' });
-    add('fan', 2880, 2120, { s: 36, col: '#ffe08a' });
-    add('fan', 2780, 2180, { s: 44, col: '#c9a0ff' });
-    add('coral', 2500, 2000, { s: 40, arms: 6, pal: ['#ff7ab6', '#ffe08a', '#c9a0ff'] });
+    add('fan', 2460, 2200, { s: 40, col: '#ff9cc8' });
+    add('fan', 2920, 2160, { s: 36, col: '#ffe08a' });
+    add('fan', 2620, 2260, { s: 44, col: '#c9a0ff' });
+    add('coral', 2380, 2160, { s: 40, arms: 6, pal: ['#ff7ab6', '#ffe08a', '#c9a0ff'] });
 
     // daily visitor near the castle
     var day = '';
@@ -1538,7 +1573,7 @@
     ];
     var gi = 0;
     for (var ci = 0; ci < day.length; ci++) gi += day.charCodeAt(ci);
-    visitor = Object.assign({ x: 1500, y: 820, homeX: 1500, homeY: 820, scale: 1, flip: 1, pose: 'idle', phase: 2, lines: ['hi_zoe', 'play', 'pretty'], acts: ['hug', 'dance', 'follow'], visited: !!save.friends.guest, lastGreet: 0, waveUntil: 0, custom: DEFAULT_CUSTOM }, guests[gi % guests.length]);
+    visitor = Object.assign({ x: 1760, y: 680, homeX: 1760, homeY: 680, scale: 1, flip: 1, pose: 'idle', phase: 2, lines: ['hi_zoe', 'play', 'pretty'], acts: ['hug', 'dance', 'follow'], visited: !!save.friends.guest, lastGreet: 0, waveUntil: 0, custom: DEFAULT_CUSTOM }, guests[gi % guests.length]);
 
     npcs = FRIENDS.map(function (f) {
       return {
@@ -1677,30 +1712,91 @@
     }
     ctx.restore();
   }
+  function pathPoint(pts, u) {
+    var total = 0, segs = [];
+    for (var i = 0; i < pts.length - 1; i++) {
+      var L = dist(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
+      segs.push(L); total += L;
+    }
+    var t = clamp(u, 0, 1) * total, acc = 0;
+    for (var i = 0; i < segs.length; i++) {
+      if (acc + segs[i] >= t || i === segs.length - 1) {
+        var f = segs[i] ? (t - acc) / segs[i] : 0;
+        var dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1];
+        var len = Math.sqrt(dx * dx + dy * dy) || 1;
+        return { x: pts[i][0] + dx * f, y: pts[i][1] + dy * f, dx: dx / len, dy: dy / len };
+      }
+      acc += segs[i];
+    }
+    return { x: pts[0][0], y: pts[0][1], dx: 1, dy: 0 };
+  }
+  function wobblePts(pts, amt, phase) {
+    var out = [];
+    for (var i = 0; i < pts.length; i++) {
+      out.push([pts[i][0], pts[i][1] + Math.sin(time * 1.6 + i + phase) * amt]);
+    }
+    return out;
+  }
+  function strokePts(ctx, pts) {
+    if (!pts.length) return;
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 0; i < pts.length - 1; i++) {
+      var mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+      ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+    }
+    ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+    ctx.stroke();
+  }
   function drawCurrent(ctx, cu) {
     var pts = cu.pts;
     if (!pts || pts.length < 2) return;
-    // cheap bounds
-    if (!inView(pts[0][0], pts[0][1], 200) && !inView(pts[pts.length - 1][0], pts[pts.length - 1][1], 200)) return;
+    var mid = pts[(pts.length / 2) | 0];
+    if (!inView(pts[0][0], pts[0][1], 240) && !inView(pts[pts.length - 1][0], pts[pts.length - 1][1], 240) && !inView(mid[0], mid[1], 240)) return;
     ctx.save();
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var glow = wobblePts(pts, 5, 0);
+    ctx.strokeStyle = 'rgba(255,255,255,.28)';
+    ctx.lineWidth = 54;
+    ctx.globalAlpha = 0.7;
+    strokePts(ctx, glow);
     var cols = ['#ff6fa8', '#ffd56a', '#7aefc2', '#7ad4ff', '#c9a0ff'];
     for (var k = 0; k < 5; k++) {
       ctx.strokeStyle = cols[k];
-      ctx.globalAlpha = 0.5;
-      for (var i = 0; i < pts.length - 1; i++) {
-        var u = i / (pts.length - 1);
-        var taper = Math.sin(u * Math.PI);
-        ctx.lineWidth = Math.max(3, (15 - k * 2) * (0.35 + 0.65 * taper));
-        var wob = Math.sin(time * 2 + i + k) * 6;
-        var wob2 = Math.sin(time * 2 + i + 1 + k) * 6;
-        ctx.beginPath();
-        ctx.moveTo(pts[i][0], pts[i][1] + wob);
-        ctx.lineTo(pts[i + 1][0], pts[i + 1][1] + wob2);
-        ctx.stroke();
-      }
+      ctx.globalAlpha = 0.72;
+      ctx.lineWidth = 36 - k * 5;
+      strokePts(ctx, wobblePts(pts, 4 + k * 0.6, k * 0.4));
+    }
+    // bright core
+    ctx.strokeStyle = 'rgba(255,255,255,.65)';
+    ctx.globalAlpha = 0.85;
+    ctx.lineWidth = 8;
+    strokePts(ctx, wobblePts(pts, 3, 1.2));
+    ctx.globalAlpha = 1;
+    // flowing sparkles + chevron arrows
+    for (var i = 0; i < 14; i++) {
+      var u = (i / 14 + time * 0.12) % 1;
+      var p = pathPoint(pts, u);
+      var shimmer = 0.45 + 0.55 * Math.sin(time * 6 + i);
+      ctx.fillStyle = i % 2 ? 'rgba(255,255,255,' + (0.7 * shimmer) + ')' : cols[i % cols.length];
+      ctx.globalAlpha = 0.5 + 0.5 * shimmer;
+      starPath(ctx, p.x + Math.sin(time * 3 + i) * 6, p.y + Math.cos(time * 2.4 + i) * 5, 4 + (i % 3), 5);
+      ctx.fill();
     }
     ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    for (var i = 0; i < 6; i++) {
+      var u = (i / 6 + time * 0.18) % 1;
+      var p = pathPoint(pts, u);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(Math.atan2(p.dy, p.dx));
+      ctx.beginPath();
+      ctx.moveTo(10, 0); ctx.lineTo(-6, -7); ctx.lineTo(-2, 0); ctx.lineTo(-6, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
     ctx.restore();
   }
   function drawBoing(ctx, b) {
@@ -1748,33 +1844,246 @@
     ctx.restore();
   }
   function drawCarnival(ctx) {
-    if (!carnival || !inView(carnival.x, carnival.y, 280)) return;
-    // shell slide
-    var pts = carnival.slide;
+    if (!carnival || !inView(carnival.x, carnival.y, 460)) return;
+    ctx.save();
+    drawCarnivalTent(ctx, carnival.tent || { x: carnival.x, y: carnival.y - 260 });
+    drawCarnivalArch(ctx, carnival.x + 10, carnival.y - 40);
+    drawCarnivalSlide(ctx, carnival.slide);
+    drawJellyTramp(ctx, carnival.tramp);
+    if (carnival.carousel) drawSeahorseCarousel(ctx, carnival.carousel);
+    drawCarnivalLights(ctx);
+    ctx.restore();
+  }
+  function drawCarnivalTent(ctx, tent) {
+    var x = tent.x, y = tent.y;
+    ctx.save();
+    ctx.translate(x, y);
+    // soft glow
+    var glow = ctx.createRadialGradient(0, 20, 20, 0, 20, 200);
+    glow.addColorStop(0, 'rgba(255,200,80,.28)');
+    glow.addColorStop(1, 'rgba(255,200,80,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(0, 20, 200, 0, TAU); ctx.fill();
+    // stripes
+    var w = 170, h = 150;
+    ctx.beginPath();
+    ctx.moveTo(-w, 80);
+    ctx.lineTo(-w * 0.7, -10);
+    ctx.lineTo(0, -h);
+    ctx.lineTo(w * 0.7, -10);
+    ctx.lineTo(w, 80);
+    ctx.closePath();
+    ctx.save();
+    ctx.clip();
+    var stripes = ['#fff6fb', '#ff8ec4', '#ffe08a', '#ff8ec4'];
+    for (var i = -6; i < 8; i++) {
+      ctx.fillStyle = stripes[(i + 8) % stripes.length];
+      ctx.beginPath();
+      ctx.moveTo(i * 28 - 20, -h - 10);
+      ctx.lineTo(i * 28 + 18, -h - 10);
+      ctx.lineTo(i * 28 + 18, 90);
+      ctx.lineTo(i * 28 - 20, 90);
+      ctx.fill();
+    }
+    ctx.restore();
+    // outline + scalloped hem
+    ctx.strokeStyle = 'rgba(255,255,255,.7)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-w, 80);
+    ctx.lineTo(-w * 0.7, -10);
+    ctx.lineTo(0, -h);
+    ctx.lineTo(w * 0.7, -10);
+    ctx.lineTo(w, 80);
+    ctx.stroke();
+    ctx.fillStyle = '#ff9cc8';
+    ctx.beginPath();
+    ctx.moveTo(-w, 80);
+    for (var i = 0; i <= 10; i++) {
+      var sx = -w + i * (w * 2 / 10);
+      ctx.quadraticCurveTo(sx + w / 10, 80 + ((i % 2) ? 16 : 4), sx + w * 2 / 10, 80);
+    }
+    ctx.lineTo(w, 88); ctx.lineTo(-w, 88); ctx.closePath();
+    ctx.fill();
+    // flag
+    ctx.strokeStyle = '#ffe08a';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, -h); ctx.lineTo(0, -h - 28); ctx.stroke();
+    ctx.fillStyle = '#ff6fa8';
+    ctx.beginPath(); ctx.moveTo(0, -h - 28); ctx.lineTo(22, -h - 20); ctx.lineTo(0, -h - 12); ctx.fill();
+    ctx.restore();
+  }
+  function drawCarnivalArch(ctx, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    // pillars
+    drawSpiralShell(ctx, -130, 50, 28, '#ffe08a', '#ff8ec4', time, 0.2);
+    drawSpiralShell(ctx, 130, 50, 28, '#e8d0ff', '#b070d0', time, -0.2);
+    ctx.strokeStyle = '#ffb3dc';
+    ctx.lineWidth = 14;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-130, 30);
+    ctx.bezierCurveTo(-120, -80, 120, -80, 130, 30);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.45)';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    // bunting
+    var flags = ['#ff6fa8', '#ffe08a', '#7ad4ff', '#c9a0ff', '#7aefc2', '#ffb38a'];
+    for (var i = 0; i < 8; i++) {
+      var u = (i + 0.5) / 8;
+      var bx = -120 + u * 240;
+      var by = -20 - Math.sin(u * Math.PI) * 55;
+      ctx.fillStyle = flags[i % flags.length];
+      ctx.beginPath();
+      ctx.moveTo(bx - 10, by);
+      ctx.lineTo(bx + 10, by);
+      ctx.lineTo(bx, by + 18 + Math.sin(time * 3 + i) * 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawCarnivalSlide(ctx, pts) {
     ctx.save();
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // shell body
+    ctx.strokeStyle = '#e070b0';
+    ctx.lineWidth = 44;
+    strokePts(ctx, pts);
     ctx.strokeStyle = '#ff9cc8';
-    ctx.lineWidth = 26;
-    ctx.beginPath();
-    for (var i = 0; i < pts.length; i++) {
-      if (i) ctx.lineTo(pts[i][0], pts[i][1]); else ctx.moveTo(pts[i][0], pts[i][1]);
+    ctx.lineWidth = 36;
+    strokePts(ctx, pts);
+    // pearly inner
+    ctx.strokeStyle = 'rgba(255,240,250,.45)';
+    ctx.lineWidth = 22;
+    strokePts(ctx, pts);
+    // rainbow stripe
+    var rcols = ['#ff6fa8', '#ffd56a', '#7aefc2', '#7ad4ff', '#c9a0ff'];
+    for (var k = 0; k < 5; k++) {
+      ctx.strokeStyle = rcols[k];
+      ctx.globalAlpha = 0.9;
+      ctx.lineWidth = 12 - k * 1.6;
+      strokePts(ctx, wobblePts(pts, 1.2, k * 0.2));
     }
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.35)';
-    ctx.lineWidth = 8;
-    ctx.stroke();
-    // entrance shell
-    drawSpiralShell(ctx, pts[0][0], pts[0][1] - 10, 28, '#ffe08a', '#ff8ec4', time, 0);
-    // trampoline scallop
-    var tr = carnival.tramp;
-    ctx.fillStyle = '#c9a0ff';
+    ctx.globalAlpha = 1;
+    // glitter
+    for (var i = 0; i < 18; i++) {
+      var p = pathPoint(pts, (i / 18 + time * 0.08) % 1);
+      ctx.fillStyle = i % 2 ? '#fff' : rcols[i % 5];
+      ctx.globalAlpha = 0.55 + 0.45 * Math.sin(time * 7 + i);
+      starPath(ctx, p.x + Math.sin(time * 4 + i) * 5, p.y, 3 + (i % 3), 5);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    drawSpiralShell(ctx, pts[0][0], pts[0][1] - 8, 34, '#ffe08a', '#ff8ec4', time, 0.15);
+    drawSpiralShell(ctx, pts[pts.length - 1][0], pts[pts.length - 1][1] + 6, 18, '#e8d0ff', '#ff9cc8', time, -0.2);
+    ctx.restore();
+  }
+  function drawJellyTramp(ctx, tr) {
+    if (!tr) return;
+    var squish = 1 + Math.sin(time * 3.2) * 0.08;
+    ctx.save();
+    ctx.translate(tr.x, tr.y);
+    ctx.scale(1, squish);
+    // tentacles
+    ctx.strokeStyle = '#e0b0ff';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 5;
+    for (var i = 0; i < 7; i++) {
+      var a = (i - 3) * 0.22;
+      ctx.beginPath();
+      ctx.moveTo(a * 40, 8);
+      ctx.quadraticCurveTo(a * 50 + Math.sin(time * 2 + i) * 8, 28, a * 36 + Math.sin(time * 2.4 + i) * 10, 46);
+      ctx.stroke();
+    }
+    // bounce cap
+    var g = ctx.createRadialGradient(-12, -16, 4, 0, 0, tr.r);
+    g.addColorStop(0, '#fff');
+    g.addColorStop(0.35, '#ffe0ff');
+    g.addColorStop(1, '#c070ff');
+    ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.ellipse(tr.x, tr.y, tr.r, tr.r * 0.45, 0, 0, TAU);
+    ctx.ellipse(0, 0, tr.r, tr.r * 0.62, 0, 0, TAU);
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.45)';
+    ctx.fillStyle = 'rgba(255,255,255,.5)';
+    ctx.beginPath(); ctx.ellipse(-10, -12, tr.r * 0.4, tr.r * 0.22, -0.3, 0, TAU); ctx.fill();
+    // face
+    ctx.fillStyle = 'rgba(255,120,170,.4)';
+    ctx.beginPath(); ctx.ellipse(-16, 4, 7, 4, 0, 0, TAU); ctx.ellipse(16, 4, 7, 4, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#3a2a60';
+    ctx.beginPath(); ctx.arc(-12, -2, 3.2, 0, TAU); ctx.arc(12, -2, 3.2, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-11, -3.2, 1.2, 0, TAU); ctx.arc(13, -3.2, 1.2, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#3a2a60';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 6, 8, 0.15, Math.PI - 0.15); ctx.stroke();
+    ctx.restore();
+  }
+  function drawSeahorseCarousel(ctx, c) {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    // canopy
+    var canopy = ctx.createRadialGradient(0, -36, 4, 0, -20, 70);
+    canopy.addColorStop(0, '#fff6c8');
+    canopy.addColorStop(1, '#ff9cc8');
+    ctx.fillStyle = canopy;
     ctx.beginPath();
-    ctx.ellipse(tr.x, tr.y - 4, tr.r * 0.7, tr.r * 0.25, 0, 0, TAU);
+    ctx.moveTo(0, -8);
+    for (var i = 0; i <= 8; i++) {
+      var a = Math.PI + i * Math.PI / 8;
+      ctx.lineTo(Math.cos(a) * 72, -28 + Math.sin(a) * 36);
+    }
+    ctx.closePath();
     ctx.fill();
+    var stripes = ['#fff', '#ff8ec4', '#ffe08a'];
+    for (var i = 0; i < 8; i++) {
+      ctx.fillStyle = stripes[i % 3];
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      var a0 = Math.PI + i * Math.PI / 8, a1 = a0 + Math.PI / 8;
+      ctx.lineTo(Math.cos(a0) * 72, -28 + Math.sin(a0) * 36);
+      ctx.lineTo(Math.cos(a1) * 72, -28 + Math.sin(a1) * 36);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // pole + pearl
+    ctx.fillStyle = '#ffe08a';
+    ctx.fillRect(-5, -20, 10, 70);
+    var pg = ctx.createRadialGradient(-3, -40, 1, 0, -36, 14);
+    pg.addColorStop(0, '#fff'); pg.addColorStop(1, '#ffd0ea');
+    ctx.fillStyle = pg;
+    ctx.beginPath(); ctx.arc(0, -36, 14, 0, TAU); ctx.fill();
+    ctx.restore();
+    for (var i = 0; i < 3; i++) {
+      var a = time * 0.85 + i * TAU / 3;
+      var sx = c.x + Math.cos(a) * c.r;
+      var sy = c.y + Math.sin(a) * c.r * 0.42;
+      drawSeahorse(ctx, { x: sx, y: sy, t: time, flip: Math.cos(a) >= 0 ? 1 : -1, scale: 0.92, phase: i });
+    }
+  }
+  function drawCarnivalLights(ctx) {
+    var lights = [
+      [2620, 1600], [2700, 1540], [2780, 1520], [2860, 1560], [2940, 1640],
+      [2480, 1980], [2560, 1900], [3000, 1760], [3100, 1840], [2880, 2100],
+      [2660, 2000], [2920, 1960]
+    ];
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < lights.length; i++) {
+      var a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * 3.5 + i * 1.1));
+      var col = ['#ffe08a', '#ff9cc8', '#7ad4ff', '#c9a0ff'][i % 4];
+      ctx.fillStyle = col;
+      ctx.globalAlpha = a;
+      ctx.beginPath(); ctx.arc(lights[i][0], lights[i][1], 5, 0, TAU); ctx.fill();
+      ctx.globalAlpha = a * 0.35;
+      ctx.beginPath(); ctx.arc(lights[i][0], lights[i][1], 12, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
     ctx.restore();
   }
   function drawSparkTrail(ctx) {
@@ -1964,7 +2273,7 @@
         var dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
         var u = clamp(((player.x - ax) * dx + (player.y - ay) * dy) / l2, 0, 1);
         var px = ax + dx * u, py = ay + dy * u;
-        if (dist(player.x, player.y, px, py) < 36) {
+        if (dist(player.x, player.y, px, py) < 52) {
           var len = Math.sqrt(l2);
           return { dx: dx / len, dy: dy / len, cu: currents[c] };
         }
@@ -2232,8 +2541,8 @@
         // driven by trick
       } else if (n.following && mode === 'play') {
         var idx = Math.max(0, followers.indexOf(n.id));
-        n.wx = player.x - player.flip * (70 + idx * 58);
-        n.wy = player.y + Math.sin(time * 2.2 + idx) * 16 + (idx % 2) * 14;
+        n.wx = player.x - player.flip * (110 + idx * 90);
+        n.wy = player.y + Math.sin(time * 2.2 + idx) * 18 + (idx % 2 ? 42 : -38);
         var dx = n.wx - n.x, dy = n.wy - n.y, d = Math.sqrt(dx * dx + dy * dy);
         if (d > 6) {
           var sp = Math.min(260, 80 + d * 1.4);
@@ -2270,6 +2579,32 @@
         }
       }
     });
+    // keep friends from stacking when they gather
+    for (var i = 0; i < npcs.length; i++) {
+      var a = npcs[i];
+      if (tricks && tricks.npc === a) continue;
+      if (activity && activity.npc === a && (activity.type === 'hug' || activity.type === 'dance')) continue;
+      for (var j = i + 1; j < npcs.length; j++) {
+        var b = npcs[j];
+        if (tricks && tricks.npc === b) continue;
+        if (activity && activity.npc === b && (activity.type === 'hug' || activity.type === 'dance')) continue;
+        var d = dist(a.x, a.y, b.x, b.y);
+        var minD = 120 * (((a.scale || 1) + (b.scale || 1)) * 0.5);
+        if (d < minD && d > 0.1) {
+          var px = (a.x - b.x) / d, py = (a.y - b.y) / d, push = (minD - d) * 0.5;
+          a.x += px * push; a.y += py * push;
+          b.x -= px * push; b.y -= py * push;
+        }
+      }
+      if (mode === 'play' && player && !player.riding && !(activity && activity.npc === a && activity.type === 'hug')) {
+        var dP2 = dist(player.x, player.y, a.x, a.y);
+        var minP = 115 * (a.scale || 1);
+        if (dP2 < minP && dP2 > 0.1) {
+          var qx = (a.x - player.x) / dP2, qy = (a.y - player.y) / dP2;
+          a.x += qx * (minP - dP2);
+        }
+      }
+    }
   }
 
   function greetNpc(n) {
@@ -2961,6 +3296,7 @@
     get chest() { return chestToy; },
     get grotto() { return grotto; },
     get carnival() { return carnival; },
+    get letters() { return letters; },
     get visitor() { return visitor; }
   };
 
