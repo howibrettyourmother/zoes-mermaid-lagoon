@@ -52,6 +52,7 @@
     { id: 'glitter', icon: '✦' }
   ];
   var STYLES = [
+    { id: 'curly', icon: '➰' },
     { id: 'long', icon: '🌊' },
     { id: 'twins', icon: '🎀' },
     { id: 'braid', icon: '🧵' },
@@ -67,12 +68,12 @@
     { id: 'heart', icon: '💖' },
     { id: 'cupcake', icon: '🧁' }
   ];
-  var DEFAULT_CUSTOM = { tail: 'pink', pat: 'scales', hair: 'brown', style: 'long', acc: 'bow' };
+  var DEFAULT_CUSTOM = { tail: 'pink', pat: 'scales', hair: 'brown', style: 'curly', acc: 'bow' };
 
   var FRIENDS = [
     { id: 'mom', kind: 'mermaid', name: 'Mom', emoji: '👩', x: 530, y: 1060, custom: { tail: 'lavender', pat: 'hearts', hair: 'auburn', style: 'long', acc: 'flowers' }, scale: 1.12, lines: ['hi_zoe', 'love', 'hugs'], acts: ['hug', 'dance', 'shell'], bubble: '💖' },
     { id: 'dad', kind: 'merman', name: 'Dad', emoji: '👨', x: 1580, y: 860, custom: { tail: 'teal', pat: 'solid', hair: 'auburn', style: 'short', acc: 'none' }, scale: 1.18, lines: ['hi_zoe', 'come', 'love'], acts: ['hug', 'follow', 'play'], bubble: '🌟' },
-    { id: 'alex', kind: 'merboy', name: 'Alex', emoji: '👦', x: 1500, y: 1160, custom: { tail: 'mint', pat: 'stripes', hair: 'auburn', style: 'short', acc: 'none' }, scale: 0.92, lines: ['hi_zoe', 'play', 'follow'], acts: ['follow', 'dance', 'bubbles'], bubble: '😄' },
+    { id: 'alex', kind: 'merboy', name: 'Alex', emoji: '👦', x: 1500, y: 1160, custom: { tail: 'mint', pat: 'stripes', hair: 'brown', style: 'short', acc: 'none' }, scale: 0.92, lines: ['hi_zoe', 'play', 'follow'], acts: ['follow', 'dance', 'bubbles'], bubble: '😄' },
     { id: 'dolphin', kind: 'dolphin', name: 'Pinky', emoji: '🐬', x: 3100, y: 520, scale: 1, lines: ['hi_zoe', 'come', 'play'], acts: ['follow', 'dance', 'bubbles'], bubble: '🐬' },
     { id: 'turtle', kind: 'turtle', name: 'Shelly', emoji: '🐢', x: 3500, y: 1500, scale: 1, lines: ['hi_zoe', 'shell', 'hugs'], acts: ['shell', 'hug', 'play'], bubble: '🐢' },
     { id: 'seahorse', kind: 'seahorse', name: 'Pip', emoji: '🦄', x: 3680, y: 1180, scale: 0.95, lines: ['hi_zoe', 'pretty', 'dance'], acts: ['dance', 'follow', 'bubbles'], bubble: '🌈' },
@@ -160,6 +161,7 @@
     ['tail', 'pat', 'hair', 'style', 'acc'].forEach(function (k) {
       if (!s.custom[k]) s.custom[k] = DEFAULT_CUSTOM[k];
     });
+    if (s.custom.style==='long'&&s.custom.hair==='brown'&&s.custom.acc==='bow') s.custom.style='curly';
     if (!s.friends) s.friends = {};
     if (!s.pearls) s.pearls = [];
     if (!s.letters) s.letters = {};
@@ -294,7 +296,14 @@
       return;
     }
     if (layer === 'back') {
-      if (style === 'bun') {
+      if (style === 'curly') {
+        ctx.fillStyle = C.c2;
+        [[-16, -70, 10], [-20, -52, 9], [-18, -34, 8], [16, -70, 10], [20, -52, 9], [18, -34, 8], [-8, -22, 7], [8, -22, 7], [0, -88, 12], [-12, -84, 8], [12, -84, 8]].forEach(function (p) { ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, TAU); ctx.fill(); });
+        ctx.fillStyle = C.c;
+        [[-14, -72, 9], [-18, -54, 8], [-16, -36, 7], [14, -72, 9], [18, -54, 8], [16, -36, 7], [0, -90, 11], [-10, -86, 7], [10, -86, 7], [-6, -24, 6], [6, -24, 6]].forEach(function (p) { ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, TAU); ctx.fill(); });
+        ctx.fillStyle = C.hi;
+        ctx.beginPath(); ctx.arc(-6, -92, 4, 0, TAU); ctx.fill();
+      } else if (style === 'bun') {
         ctx.fillStyle = C.c2;
         ctx.beginPath(); ctx.arc(-8, -80, 13, 0, TAU); ctx.fill();
         ctx.beginPath(); ctx.arc(10, -78, 12, 0, TAU); ctx.fill();
@@ -627,11 +636,20 @@
       ctx.beginPath(); ctx.arc(0, -15, 3, 0, TAU); ctx.fill();
     } else {
       var sc = tailPair(custom.tail).c === 'rainbow' ? rainbow(0.15) : tailPair(custom.tail).c;
+      // modest sparkly bodice covering the torso down to the tail, plus flutter sleeves
       ctx.fillStyle = sc;
-      ctx.beginPath(); ctx.ellipse(-5, -16, 6, 5.2, -0.3, 0, TAU); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(5, -16, 6, 5.2, 0.3, 0, TAU); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-9, -36);
+      ctx.bezierCurveTo(-12, -20, -11, -4, -8, 8);
+      ctx.lineTo(8, 8);
+      ctx.bezierCurveTo(11, -4, 12, -20, 9, -36);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-13, -26, 8, 5, 0.4, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(13, -26, 8, 5, -0.4, 0, TAU); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,.45)';
-      ctx.beginPath(); ctx.ellipse(-6.5, -17.5, 2, 1.5, -0.3, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-3, -24, 3, 2, -0.2, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(2, -12, 2, 1.4, 0, 0, TAU); ctx.fill();
     }
 
     // arms
@@ -2570,7 +2588,7 @@
     tail: { pink: 0, rose: 0, lavender: 0, peach: 0, purple: 3, teal: 4, mint: 5, gold: 8, pearl: 10, rainbow: 14 },
     pat: { solid: 0, scales: 0, hearts: 0, stars: 4, stripes: 6, glitter: 10 },
     hair: { pink: 0, blonde: 0, brown: 0, auburn: 0, purple: 3, teal: 5, silver: 8, rainbow: 14 },
-    style: { long: 0, twins: 2, bun: 4, braid: 6, short: 0 },
+    style: { curly: 0, long: 0, twins: 2, bun: 4, braid: 6, short: 0 },
     acc: { none: 0, flowers: 0, bow: 0, starfish: 4, pearls: 7, crown: 10, heart: 14, cupcake: 99 }
   };
   function starScore() { return (save.pearls || []).length + Object.keys(save.letters || {}).length; }
