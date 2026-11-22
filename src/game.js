@@ -181,7 +181,7 @@
 
   /* ---------- voice ---------- */
   var clips = {}, clipLoading = false;
-  var VOICE_FILES = ['title', 'hi_zoe', 'love', 'dance', 'follow', 'shell', 'bubbles', 'pretty', 'hugs', 'come', 'yay', 'hi_mom', 'hi_dad', 'hi_alex', 'friends', 'play', 'found', 'pearl', 'bye'];
+  var VOICE_FILES = ['title', 'hi_zoe', 'hi_zoe2', 'love', 'dance', 'follow', 'shell', 'bubbles', 'pretty', 'hugs', 'come', 'yay', 'hi_mom', 'hi_dad', 'hi_alex', 'friends', 'play', 'found', 'pearl', 'bye'];
   function loadClips() {
     if (clipLoading) return;
     clipLoading = true;
@@ -3129,9 +3129,9 @@
     burst(n.x, n.y - 40, 'heart', 10);
     if (AUD) AUD.chime();
     var line = pick(n.lines);
-    if (n.id === 'mom') line = pick(['hi_zoe', 'love', 'hugs', 'hi_mom']);
-    if (n.id === 'dad') line = pick(['hi_zoe', 'love', 'hi_dad']);
-    if (n.id === 'alex') line = pick(['hi_zoe', 'play', 'hi_alex']);
+    if (n.id === 'mom') line = pick(['hi_zoe', 'hi_zoe2', 'love', 'hugs', 'hi_mom']);
+    if (n.id === 'dad') line = pick(['hi_zoe', 'hi_zoe2', 'love', 'hi_dad']);
+    if (n.id === 'alex') line = pick(['hi_zoe', 'hi_zoe2', 'play', 'hi_alex']);
     say(line, 1.4);
     greet = { npc: n, t: time, line: line, acts: n.acts.slice(), bubble: n.bubble };
     showGreet(n);
@@ -4475,19 +4475,19 @@
       player.pose = 'hug';
       burst((player.x + f.x) / 2, (player.y + f.y) / 2 - 24, 'heart', 18);
       if (AUD) AUD.hug();
-      say(pick(['hugs', 'love', 'hi_mom', 'hi_zoe']), 1.2);
+      say(pick(['hugs', 'love', 'hi_mom', 'hi_zoe', 'hi_zoe2']), 1.2);
     } else if (act === 'highfive') {
       player.pose = 'wave';
       burst((player.x + f.x) / 2, Math.min(player.y, f.y) - 36, 'star', 14);
       burst((player.x + f.x) / 2, Math.min(player.y, f.y) - 20, 'spark', 8);
       if (AUD) AUD.yay();
-      say(pick(['hi_dad', 'hi_zoe', 'love', 'play']), 1.2);
+      say(pick(['hi_dad', 'hi_zoe', 'hi_zoe2', 'love', 'play']), 1.2);
     } else {
       player.pose = 'wave';
       splashBurst((player.x + f.x) / 2, Math.max(player.y, f.y) + 8, 16);
       burst((player.x + f.x) / 2, Math.max(player.y, f.y) - 10, 'spark', 6);
       if (AUD) AUD.whoosh();
-      say(pick(['hi_alex', 'play', 'hi_zoe']), 1.2);
+      say(pick(['hi_alex', 'play', 'hi_zoe', 'hi_zoe2']), 1.2);
     }
   }
 
@@ -4510,7 +4510,7 @@
     burst(x, y - 16, 'heart', 8);
     burst(x, y, 'spark', 8);
     if (AUD) AUD.chime();
-    say(pick(['friends', 'play', 'hi_zoe']), 1);
+    say(pick(['friends', 'play', 'hi_zoe', 'hi_zoe2']), 1);
     if (kind === 'manatee' || kind === 'loon') splashBurst(x, y + 10, 8);
   }
 
