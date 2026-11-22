@@ -203,10 +203,8 @@
       return;
     }
     this._stopBgmSrc(true);
-    if (!this._procOn) {
-      this._procOn = true;
-      this._schedule();
-    }
+    this._stopProc();
+    // Recorded loops only. Do not fall back to the old WebAudio synth.
   };
 
   LagoonAudio.prototype.stop = function () {
@@ -245,7 +243,7 @@
     return o;
   };
 
-  LagoonAudio.prototype._schedule = function () {
+  LagoonAudio.prototype._schedule = function () { return; /* synth disabled */
     if (!this._on || !this._procOn) return;
     var c = this._ctx(); if (!c) { var self = this; setTimeout(function () { self._schedule(); }, 400); return; }
     var t0 = Math.max(c.currentTime + 0.05, this._bar);
