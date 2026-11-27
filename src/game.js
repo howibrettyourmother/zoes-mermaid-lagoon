@@ -186,8 +186,6 @@
     if (clipLoading) return;
     clipLoading = true;
     VOICE_FILES.forEach(function (n) { SND.load(n, 'clips/' + n + '.mp3'); });
-    for (var i = 1; i <= 10; i++) SND.load('n' + i, 'clips/n' + i + '.mp3');
-    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (L) { SND.load('ln_' + L, 'clips/ln_' + L + '.mp3'); });
   }
   var lastVoiceAt = 0;
   function say(name, seconds) {
@@ -2822,7 +2820,6 @@
         burst(p.x, p.y, 'heart', 12);
         burst(p.x, p.y, 'spark', 10);
         if (AUD) AUD.pearl();
-        say('n' + p.n, 0.8);
         checkMilestones();
         updateHud();
       }
@@ -2836,7 +2833,6 @@
         burst(L.x, L.y, 'star', 12);
         burst(L.x, L.y, 'heart', 8);
         if (AUD) AUD.letter();
-        say('ln_' + L.L, 0.8);
         checkMilestones();
         updateHud();
       }
