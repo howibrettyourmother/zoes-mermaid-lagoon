@@ -2070,35 +2070,68 @@
     }
   }
 
+  function drawFunGem(ctx, x, y, s) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.beginPath();
+    ctx.moveTo(0, -14); ctx.lineTo(12, -2); ctx.lineTo(0, 14); ctx.lineTo(-12, -2);
+    ctx.closePath();
+    var g = ctx.createLinearGradient(0, -14, 0, 14);
+    g.addColorStop(0, '#fff'); g.addColorStop(0.4, '#c9a0ff'); g.addColorStop(1, '#7b4dff');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.7)';
+    ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(5, -2); ctx.lineTo(0, 0); ctx.lineTo(-5, -2); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function drawFunHeart(ctx, x, y, s, fill) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s / 16, s / 16);
+    ctx.beginPath(); ctx.moveTo(0, 6);
+    ctx.bezierCurveTo(-16, -4, -9, -17, 0, -8);
+    ctx.bezierCurveTo(9, -17, 16, -4, 0, 6);
+    ctx.closePath(); ctx.fillStyle = fill || '#ff5fa8'; ctx.fill(); ctx.restore();
+  }
+  function drawFunSparkle(ctx, x, y, s, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0);
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? s * 0.45 : s;
+      if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath(); ctx.fillStyle = '#ffe066'; ctx.fill();
+    ctx.fillStyle = '#fff8c0'; ctx.beginPath(); ctx.arc(-2, -2, s * 0.28, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
   function drawPearl(ctx, p) {
     if (p.got) return;
     var bob = Math.sin(time * 2 + p.phase) * 6;
     var x = p.x, y = p.y + bob;
-    var g = ctx.createRadialGradient(x - 3, y - 4, 1, x, y, 14);
-    g.addColorStop(0, '#fff');
-    g.addColorStop(0.4, '#ffd1ea');
-    g.addColorStop(1, '#ff6fa8');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(x, y, 12, 0, TAU); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.85)';
-    ctx.beginPath(); ctx.arc(x - 3, y - 4, 3.2, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 12px Baloo2Z, system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(p.n), x, y + 1);
-    // soft glow
+    var kind = (p.n - 1) % 3;
     ctx.fillStyle = 'rgba(255,160,200,'.concat(0.18 + Math.sin(time * 3 + p.phase) * 0.08, ')');
-    ctx.beginPath(); ctx.arc(x, y, 20, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, 22, 0, TAU); ctx.fill();
+    if (kind === 0) {
+      var g = ctx.createRadialGradient(x - 3, y - 4, 1, x, y, 14);
+      g.addColorStop(0, '#fff');
+      g.addColorStop(0.4, '#ffd1ea');
+      g.addColorStop(1, '#ff6fa8');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, 12, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      ctx.beginPath(); ctx.arc(x - 3, y - 4, 3.2, 0, TAU); ctx.fill();
+    } else if (kind === 1) {
+      drawFunHeart(ctx, x, y, 22, '#ff5fa8');
+    } else {
+      drawFunGem(ctx, x, y, 1.05);
+    }
   }
 
   function drawLetterShell(ctx, L) {
     if (L.got) return;
     var bob = Math.sin(time * 1.8 + L.phase) * 5;
+    var kind = (L.phase || 0) % 3;
     ctx.save();
     ctx.translate(L.x, L.y + bob);
     ctx.rotate(Math.sin(time * 0.6 + L.phase) * 0.15);
-    ctx.fillStyle = '#fff4d8';
+    ctx.fillStyle = kind === 0 ? '#fff4d8' : kind === 1 ? '#ffe0ef' : '#e8dcff';
     ctx.beginPath();
     ctx.moveTo(0, 10);
     ctx.bezierCurveTo(-18, 6, -16, -16, 0, -20);
@@ -2107,11 +2140,9 @@
     ctx.strokeStyle = 'rgba(200,150,80,.4)';
     ctx.lineWidth = 1.2;
     ctx.stroke();
-    ctx.fillStyle = '#c2185b';
-    ctx.font = 'bold 16px Baloo2Z, system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(L.L, 0, -2);
+    if (kind === 0) drawFunSparkle(ctx, 0, -2, 9, time * 0.8 + L.phase);
+    else if (kind === 1) drawFunHeart(ctx, 0, -1, 14, '#ff5fa8');
+    else drawFunGem(ctx, 0, -1, 0.72);
     ctx.restore();
   }
 
@@ -4028,10 +4059,10 @@
       ctx.beginPath(); ctx.arc(x, y, 11, 0, TAU); ctx.fill();
       ctx.globalAlpha = 1;
       if (p.got) {
-        ctx.fillStyle = '#c2185b';
-        ctx.font = '800 12px Baloo2Z,system-ui';
-        ctx.textAlign = 'center';
-        ctx.fillText(String(p.n), x, y + 28);
+        ctx.fillStyle = '#ff8fc8';
+        ctx.beginPath();
+        ctx.arc(x, y + 22, 3, 0, TAU);
+        ctx.fill();
       }
     });
     // letters
@@ -4041,11 +4072,10 @@
       ctx.globalAlpha = got ? 1 : 0.22;
       ctx.fillStyle = got ? '#ffe8f4' : '#eee';
       ctx.beginPath(); ctx.ellipse(x, y, 16, 13, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#c2185b';
-      ctx.font = '800 16px Baloo2Z,system-ui';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(L, x, y + 1);
+      var kind = i % 3;
+      if (kind === 0) drawFunSparkle(ctx, x, y, 8, 0);
+      else if (kind === 1) drawFunHeart(ctx, x, y, 12, '#ff5fa8');
+      else drawFunGem(ctx, x, y, 0.65);
       ctx.globalAlpha = 1;
     });
     // found treasures
@@ -6390,8 +6420,8 @@
     ].forEach(function (d) {
       tile(d[1], !!save.discoveries[d[0]]);
     });
-    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (L) { tile(L, !!save.letters[L]); });
-    for (var n = 1; n <= 10; n++) tile('🩷', save.pearls.indexOf(n) >= 0);
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (L, i) { tile(['✨','💖','💎'][i % 3], !!save.letters[L]); });
+    for (var n = 1; n <= 10; n++) tile(['🩷','💖','💎'][(n - 1) % 3], save.pearls.indexOf(n) >= 0);
     [8, 16, 28, 40].forEach(function (m) { tile('🎉', save.celebrated.indexOf(m) >= 0, save.celebrated.indexOf(m) >= 0); });
   }
 
@@ -6827,6 +6857,7 @@
     get grotto() { return grotto; },
     get carnival() { return carnival; },
     get letters() { return letters; },
+    get pearls() { return pearls; },
     get visitor() { return visitor; },
     get doodle() { return doodle; },
     get palace() { return palace; },
