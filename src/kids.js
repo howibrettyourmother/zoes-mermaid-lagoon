@@ -68,7 +68,7 @@ KIDS.sound=function(game){game=game||'kids';if(SND[game])return SND[game];KIDS.g
   var C=null,master=null,bufs={},loading={},muted=lget(game+'_muted','0')==='1',paused=false;
   function vol(){return (muted||paused)?0:1}
   function ctx(){if(C)return C;var A=W.AudioContext||W.webkitAudioContext;if(!A)return null;try{C=new A()}catch(e){return null}
-    master=C.createGain();master.gain.value=vol();master.connect(C.destination);if(W.__AG&&W.__AG.reg)W.__AG.reg(C);
+    master=C.createGain();master.gain.value=vol();try{var lim=C.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=0.002;lim.release.value=0.12;master.connect(lim);lim.connect(C.destination)}catch(e){master.connect(C.destination)}if(W.__AG&&W.__AG.reg)W.__AG.reg(C);
     try{C.addEventListener('statechange',function(){if(C.state==='interrupted'&&!D.hidden)setTimeout(unlock,300)})}catch(e){}return C}
   function unlock(){var c=ctx();if(!c)return;if(c.state!=='running'&&c.state!=='closed'&&!(W.__AG&&W.__AG.hidden())){try{var p=c.resume();p&&p.catch&&p.catch(function(){})}catch(e){}}
     try{var s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}catch(e){}}
